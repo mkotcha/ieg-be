@@ -104,7 +104,7 @@ Sul PC il ramo `develop` viene da un drop-in, non dal repository:
 
 ## Backup
 
-Solo in produzione. Ogni notte (verso le 4 italiane: il server è in UTC) `ieg-backup.timer` lancia
+Solo in produzione. Ogni notte verso le 3 (il server è in ora italiana, `Europe/Rome`) `ieg-backup.timer` lancia
 `deploy/backup.sh`, che salva in `~/backups/ieg` sul server, cifrati con gpg AES256:
 
 - `ieg-db-<data>.dump.gpg`: dump di `ieg-2.1` (`pg_dump -Fc` nel container `postgres`);
@@ -217,7 +217,8 @@ Riferimento: com'è stato installato il VPS OVH (Fedora 44, utente `kutch` nel g
 
 1. Pacchetti e sistema: `sudo dnf install git podman rsync firewalld`; firewall con solo SSH aperto
    (`sudo systemctl enable --now firewalld`; i servizi ascoltano su localhost o restano dietro il firewall);
-   `sudo loginctl enable-linger kutch` (i servizi partono al boot senza login).
+   `sudo loginctl enable-linger kutch` (i servizi partono al boot senza login);
+   `sudo timedatectl set-timezone Europe/Rome` (orari dei timer e dei log in ora italiana, CET/CEST).
 2. Quadlet in `~/.config/containers/systemd/`: `postgres.container` (Postgres 18, `PublishPort=127.0.0.1:5432:5432`,
    password da `EnvironmentFile=%h/.config/ieg/postgres.env`), `caddy.container` (rete host, monta
    `%h/.local/share/ieg/www` su `/srv/ieg` e `%h/.config/caddy` su `/etc/caddy`), `cloudflare-tunnel.container`
