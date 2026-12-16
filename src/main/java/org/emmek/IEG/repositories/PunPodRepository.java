@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface PunPodRepository extends JpaRepository<PunPod, Long> {
     Optional<PunPod> findByFornituraAndMeseAndAnno(Fornitura fornitura, int mese, int anno);
 
+    List<PunPod> findByMeseAndAnno(int mese, int anno);
+
     // fornitura e cliente in un'unica query, per l'elenco
     @EntityGraph(attributePaths = {"fornitura", "fornitura.cliente"})
     List<PunPod> findAllByOrderByAnnoDescMeseDescFornituraIdAsc();

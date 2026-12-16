@@ -191,6 +191,16 @@ gets 400). The FE polls `GET /api/lavori/{id}` and, after a page reload, resumes
 (`Avanzamento.NESSUNO` when called without a job). Background threads have no request-scoped Hibernate session
 (open-in-view): lazy associations must be read inside a transaction (`TransactionTemplate`).
 
+### PUN
+
+Offers at PUN price use `PunService.getPun`: the POD's specific PUN of the month (`pun_pod`) if there is one, else the
+general one (`pun`). Both are shown on the FE "PUN" page. The general PUN is entered by hand (`POST /api/pun`, upsert by
+mese/anno). The specific ones come from the supplier invoice already imported (see below): `POST
+/api/pun/pod/aggiorna?mese=&anno=` takes, per POD, the `ACQUISTO PUN F1..F3` unit prices of the non-ricalcolo rows of
+the most recent supplier invoice with rows of that competence month (a re-billing wins over the first billing) and
+upserts them. A POD whose prices equal the general PUN gets no specific row (an existing one is deleted, also when the
+general PUN is saved), so the general PUN of the month must exist first (400 otherwise).
+
 ### Supplier invoices and comparison
 
 The wholesale supplier bills IEG monthly with one invoice covering all PODs; its summary csv
