@@ -20,6 +20,8 @@ public record FornituraDTO(
         String tipoContatore,
         String tipoPrelievo,
         // € al mese, negativo = restituzione al cliente; vuoto = nessuna rettifica
-        String rettificaProgrammazione
+        String rettificaProgrammazione,
+        // null = attiva se nuova, invariata se in modifica; le forniture non attive restano fuori dalla fattura
+        Boolean active
 ) {
 }

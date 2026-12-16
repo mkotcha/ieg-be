@@ -59,6 +59,7 @@ public class FornituraService {
 
     public Fornitura setFornitura(FornituraDTO payload, Cliente cliente) {
         Fornitura fornitura = new Fornitura();
+        fornitura.setActive(true);
         fornitura.setId(payload.id());
         fornitura.setCliente(cliente);
         if (payload.idPrezzo() != null) {
@@ -83,6 +84,7 @@ public class FornituraService {
         fornitura.setTipoContatore(TipoContatore.valueOf(payload.tipoContatore()));
         fornitura.setTipoPrelievo(TipoPrelievo.valueOf(payload.tipoPrelievo()));
         fornitura.setRettificaProgrammazione(parseImporto(payload.rettificaProgrammazione()));
+        if (payload.active() != null) fornitura.setActive(payload.active());
         return fornituraRepository.save(fornitura);
     }
 
@@ -129,6 +131,7 @@ public class FornituraService {
         fornitura.setTipoContatore(TipoContatore.valueOf(payload.tipoContatore()));
         fornitura.setTipoPrelievo(TipoPrelievo.valueOf(payload.tipoPrelievo()));
         fornitura.setRettificaProgrammazione(parseImporto(payload.rettificaProgrammazione()));
+        if (payload.active() != null) fornitura.setActive(payload.active());
         return fornituraRepository.save(fornitura);
     }
 

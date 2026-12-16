@@ -146,7 +146,9 @@ the consumption month):
 
 1. Invoice number `AUEE<yyyy><MM of issue month = consumption month + 1><client id, 3 digits>`; if it already exists
    the invoice is overwritten (its `FatturaSingola` rows are deleted first).
-2. One `FatturaSingola` per `Fornitura` of the client, with `Oneri` (by BTA/trimestre) and `Dispacciamento`.
+2. One `FatturaSingola` per **active** `Fornitura` of the client (`Fornitura.isActive`; inactive ones are left out of
+   the invoice, the bulk generation and `verifica`; a client with none gets 400), with `Oneri` (by BTA/trimestre) and
+   `Dispacciamento`. Only active clients (`Cliente.isActive`) are in the bulk generation.
 3. `LetturaService.getLetture`: readings from the `letturaFinale` date of the previous month's `FatturaSingola` to the
    last day of the month. Without a previous invoice (first invoice) it starts at the switch reading if one falls in
    the period, else at the last day of the previous month (to include the month-end reading). `Fornitura.dataSwitch`

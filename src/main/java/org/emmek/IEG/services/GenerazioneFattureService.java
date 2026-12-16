@@ -3,6 +3,7 @@ package org.emmek.IEG.services;
 import lombok.extern.slf4j.Slf4j;
 import org.emmek.IEG.entities.Cliente;
 import org.emmek.IEG.entities.Fattura;
+import org.emmek.IEG.entities.Fornitura;
 import org.emmek.IEG.model.Avanzamento;
 import org.emmek.IEG.payloads.EsitoFatturaDTO;
 import org.emmek.IEG.repositories.ClienteRepository;
@@ -58,7 +59,8 @@ public class GenerazioneFattureService {
     public List<EsitoFatturaDTO> generaFatture(int mese, int anno, Avanzamento avanzamento) {
         // in transazione: le forniture sono lazy e in background non c'è la sessione della richiesta
         List<Long> clienti = transactionTemplate.execute(status -> clienteRepository.findByIsActiveTrueOrderById().stream()
-                .filter(c -> c.getForniture() != null && !c.getForniture().isEmpty())
+                // solo i clienti con almeno una fornitura attiva (le non attive restano fuori dalla fattura)
+                .filter(c -> c.getForniture() != null && c.getForniture().stream().anyMatch(Fornitura::isActive))
                 .map(Cliente::getId)
                 .toList());
         log.info("Generazione fatture {}/{}: {} clienti attivi, {} thread", mese, anno, clienti.size(), thread);

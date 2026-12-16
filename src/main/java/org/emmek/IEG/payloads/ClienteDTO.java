@@ -9,6 +9,8 @@ public record ClienteDTO(
         String pIva,
         String provincia,
         String ragioneSociale,
-        String telefono
+        String telefono,
+        // null = attivo se nuovo, invariato se in modifica
+        Boolean active
 ) {
 }
