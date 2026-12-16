@@ -104,7 +104,7 @@ Sul PC il ramo `develop` viene da un drop-in, non dal repository:
 
 ## Backup
 
-Solo in produzione. Ogni notte (verso le 4 italiane: il server è in UTC) `ieg-backup.timer` lancia
+Solo in produzione. Ogni notte verso le 3 (il server è in ora italiana, `Europe/Rome`) `ieg-backup.timer` lancia
 `deploy/backup.sh`, che salva in `~/backups/ieg` sul server, cifrati con gpg AES256:
 
 - `ieg-db-<data>.dump.gpg`: dump di `ieg-2.1` (`pg_dump -Fc` nel container `postgres`);
@@ -142,7 +142,43 @@ Uguali sulle due macchine, salvo dove indicato.
 Dopo una modifica a qualcosa in `deploy/` (script, unit, quadlet) va rilanciato `deploy/install.sh` su ciascuna
 macchina (sul server dopo `git -C ~/dev/ieg-be pull`): copia tutto al suo posto e fa `daemon-reload`. Lo script
 installato non si aggiorna da solo col deploy. Per il backup: `deploy/install-backup.sh`.
-Dopo una modifica al Caddyfile: `systemctl --user restart caddy` (con `admin off` il reload non funziona).
+Dopo una modifica al Caddyfile: `systemctl --user restart caddy` (con `admin off` il reload non funziona; il
+restart ferma per qualche secondo tutti i siti serviti da quel Caddy). Prima di riavviare conviene validarlo:
+`podman run --rm -v ~/.config/caddy:/etc/caddy:ro,z docker.io/library/caddy:2.8 caddy validate --config /etc/caddy/Caddyfile`.
+
+### Caddy
+
+Il Caddyfile non è in nessun repository: questo è il blocco di IEG (sul PC cambia solo l'host, `ieg-test.emmek.org`).
+
+```
+http://ieg.emmek.org:8076 {
+	encode gzip
+
+	@backend path /api/* /auth/*
+	handle @backend {
+		# come il proxy di Vite: senza Origin Spring non applica il controllo CORS (stesso host)
+		reverse_proxy 127.0.0.1:8080 {
+			header_up -Origin
+		}
+	}
+
+	handle {
+		# index.html (servito anche dalle route della SPA) va sempre ricontrollato; gli asset in /assets hanno l'hash nel nome
+		@code not path /assets/*
+		header @code Cache-Control "no-cache"
+
+		root * /srv/ieg
+		# fallback SPA: le route di React Router servono index.html
+		try_files {path} /index.html
+		file_server
+	}
+}
+```
+
+Il `no-cache` deve coprire **tutto tranne `/assets/*`**, non solo `/` e `/index.html`: le route della SPA (`/login`,
+`/clienti`, …) rispondono con lo stesso `index.html`, e senza l'header il browser lo tiene in cache di testa sua
+(c'è `Last-Modified`). Così chi apre direttamente una di quelle pagine continua a ricevere il bundle vecchio anche
+dopo un deploy. Gli asset in `/assets/` invece hanno l'hash nel nome e possono restare in cache.
 
 ## Sviluppo, test e produzione
 
@@ -181,12 +217,13 @@ Riferimento: com'è stato installato il VPS OVH (Fedora 44, utente `kutch` nel g
 
 1. Pacchetti e sistema: `sudo dnf install git podman rsync firewalld`; firewall con solo SSH aperto
    (`sudo systemctl enable --now firewalld`; i servizi ascoltano su localhost o restano dietro il firewall);
-   `sudo loginctl enable-linger kutch` (i servizi partono al boot senza login).
+   `sudo loginctl enable-linger kutch` (i servizi partono al boot senza login);
+   `sudo timedatectl set-timezone Europe/Rome` (orari dei timer e dei log in ora italiana, CET/CEST).
 2. Quadlet in `~/.config/containers/systemd/`: `postgres.container` (Postgres 18, `PublishPort=127.0.0.1:5432:5432`,
    password da `EnvironmentFile=%h/.config/ieg/postgres.env`), `caddy.container` (rete host, monta
    `%h/.local/share/ieg/www` su `/srv/ieg` e `%h/.config/caddy` su `/etc/caddy`), `cloudflare-tunnel.container`
    (token in `~/.config/cloudflare-tunnel/tunnel.env`). Caddyfile con `default_bind 127.0.0.1` e il blocco
-   `http://ieg.emmek.org:8076`.
+   `http://ieg.emmek.org:8076` (vedi [Caddy](#caddy)).
 3. Clonare `ieg-be` in `~/dev/ieg-be` e creare `volume/` con `env.properties` (chiavi elencate in `CLAUDE.md`,
    `PORT_SERVER=8080`, `PG_PASSWORD` uguale a `postgres.env`), `data/`, `fatture/`, `log/`.
 4. Creare `~/.config/ieg/frontend.env` (permessi 600) con `VITE_REACT_APP_API_URL=/api`, `VITE_REACT_APP_URL=` e

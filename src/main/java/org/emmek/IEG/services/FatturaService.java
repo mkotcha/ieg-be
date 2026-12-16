@@ -114,6 +114,9 @@ public class FatturaService {
             fatturaSingola.setConsumoF2rc(consumi.get("ErcF2"));
             fatturaSingola.setConsumoF3rc(consumi.get("ErcF3"));
             fatturaSingola.setConsumoTotRc(consumi.get("ErcF1") + consumi.get("ErcF2") + consumi.get("ErcF3"));
+            fatturaSingola.setConsumoF1ri(consumi.get("EriF1"));
+            fatturaSingola.setConsumoF2ri(consumi.get("EriF2"));
+            fatturaSingola.setConsumoF3ri(consumi.get("EriF3"));
             fatturaSingola.setConsumoTotVerifica(letturaService.getConsumoTotPrimaUltima(
                     fatturaSingola.getLetturaIniziale(), fatturaSingola.getLetturaFinale()));
             if (Math.abs(fatturaSingola.getConsumoTotVerifica() - fatturaSingola.getConsumoTot()) > 0.001)

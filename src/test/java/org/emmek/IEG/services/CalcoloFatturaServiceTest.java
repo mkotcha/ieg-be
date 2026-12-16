@@ -110,6 +110,21 @@ class CalcoloFatturaServiceTest {
     }
 
     @Test
+    void reattivaImmessaSommaCapacitivaEInduttivaInF3() {
+        FatturaSingola fs = fatturaDiEsempio();
+        // IT001E68558202 a novembre 2026: Erc F3 437,6 + Eri F3 241,5 = 679,1, il fornitore fattura 679 kVArh
+        fs.setConsumoF3rc(437.6);
+        fs.setConsumoF1ri(140.7);
+        fs.setConsumoF2ri(300.1);
+        fs.setConsumoF3ri(241.5);
+        new CalcoloFatturaService().calcola(fs, punDiEsempio());
+
+        VoceFatturaSingola voce = fs.getVoci().stream().filter(v -> v.getCodice().equals("reattiva_immessa")).findFirst().orElseThrow();
+        assertEquals(679.1, voce.getQuantita(), DELTA);
+        assertEquals(679.1 * 0.01088, voce.getImporto(), 0.005);
+    }
+
+    @Test
     void reattivaImmessaNonFatturataSeNonBta6() {
         FatturaSingola fs = fatturaDiEsempio();
         fs.getFornitura().setBta(BTA.BTA3);

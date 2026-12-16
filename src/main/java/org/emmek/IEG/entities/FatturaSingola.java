@@ -70,6 +70,16 @@ public class FatturaSingola {
     @Column(name = "consumo_tot_reattivo_immesso")
     private Double consumoTotRc;
 
+    // energia reattiva induttiva immessa per fascia, kVArh
+    @Column(name = "consumo_f1ri")
+    private Double consumoF1ri;
+
+    @Column(name = "consumo_f2ri")
+    private Double consumoF2ri;
+
+    @Column(name = "consumo_f3ri")
+    private Double consumoF3ri;
+
     // consumo totale calcolato solo come ultima lettura - prima lettura, per verifica di consumoTot
     @Column(name = "consumo_tot_verifica")
     private Double consumoTotVerifica;

@@ -46,6 +46,13 @@ public class Misura {
     public String ercF2;
     @XmlElement(name = "ErcF3")
     public String ercF3;
+    // energia reattiva induttiva immessa
+    @XmlElement(name = "EriF1")
+    public String eriF1;
+    @XmlElement(name = "EriF2")
+    public String eriF2;
+    @XmlElement(name = "EriF3")
+    public String eriF3;
     @XmlElement(name = "PotF1")
     public String potF1;
     @XmlElement(name = "PotF2")
