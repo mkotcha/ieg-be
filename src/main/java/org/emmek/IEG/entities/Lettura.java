@@ -84,6 +84,14 @@ public class Lettura {
     @Column(name = "erc_f3")
     private Double ercF3;
 
+    // energia reattiva induttiva immessa (salvata, non ancora usata nei calcoli)
+    @Column(name = "eri_f1")
+    private Double eriF1;
+    @Column(name = "eri_f2")
+    private Double eriF2;
+    @Column(name = "eri_f3")
+    private Double eriF3;
+
     @Column(name = "pot_f1")
     private Double potF1;
     @Column(name = "pot_f2")

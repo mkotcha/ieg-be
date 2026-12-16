@@ -266,6 +266,9 @@ public class LetturaService {
                 lettura.setErcF1(parseDecimale(datiPod.misura.ercF1));
                 lettura.setErcF2(parseDecimale(datiPod.misura.ercF2));
                 lettura.setErcF3(parseDecimale(datiPod.misura.ercF3));
+                lettura.setEriF1(parseDecimale(datiPod.misura.eriF1));
+                lettura.setEriF2(parseDecimale(datiPod.misura.eriF2));
+                lettura.setEriF3(parseDecimale(datiPod.misura.eriF3));
                 lettura.setPotF1(Double.parseDouble(datiPod.misura.potF1.replaceAll(",", ".")));
                 lettura.setPotF2(Double.parseDouble(datiPod.misura.potF2.replaceAll(",", ".")));
                 lettura.setPotF3(Double.parseDouble(datiPod.misura.potF3.replaceAll(",", ".")));
@@ -434,6 +437,9 @@ public class LetturaService {
             lettura.setErcF1(originale.getErcF1());
             lettura.setErcF2(originale.getErcF2());
             lettura.setErcF3(originale.getErcF3());
+            lettura.setEriF1(originale.getEriF1());
+            lettura.setEriF2(originale.getEriF2());
+            lettura.setEriF3(originale.getEriF3());
             originale.setAttiva(false);
             letturaRepository.save(originale);
         }
