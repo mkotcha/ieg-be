@@ -2,6 +2,7 @@ package org.emmek.IEG.services;
 
 import lombok.extern.slf4j.Slf4j;
 import org.emmek.IEG.entities.*;
+import org.emmek.IEG.exceptions.BadRequestException;
 import org.emmek.IEG.repositories.AltraPartitaRepository;
 import org.emmek.IEG.repositories.FatturaRepository;
 import org.emmek.IEG.repositories.FatturaSingolaRepository;
@@ -67,6 +68,11 @@ public class FatturaService {
         String numeroFattura = "AUEE" + meseEmissione.getYear() +
                 String.format("%02d", meseEmissione.getMonthValue()) +
                 String.format("%03d", cliente.getId());
+        // le forniture non attive restano fuori dalla fattura
+        List<Fornitura> forniture = cliente.getForniture() == null ? List.of()
+                : cliente.getForniture().stream().filter(Fornitura::isActive).toList();
+        if (forniture.isEmpty())
+            throw new BadRequestException("Il cliente " + cliente.getRagioneSociale() + " non ha forniture attive");
         Fattura fattura;
         if (fatturaRepository.existsByNumeroFattura(numeroFattura)) {
             log.debug("Fattura " + numeroFattura + " già presente... Sovrascrivo");
@@ -79,7 +85,6 @@ public class FatturaService {
         } else {
             fattura = new Fattura();
         }
-        List<Fornitura> forniture = cliente.getForniture();
         fattura.setMese(mese);
         fattura.setAnno(anno);
         fattura.setDataFattura(LocalDate.now());

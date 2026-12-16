@@ -51,6 +51,7 @@ public class ClienteService {
 
     public Cliente setCliente(ClienteDTO payload) {
         Cliente cliente = new Cliente();
+        cliente.setActive(true);
         cliente.setCap(Integer.parseInt(payload.cap()));
         cliente.setCf(payload.cf());
         cliente.setComune(payload.comune());
@@ -60,6 +61,7 @@ public class ClienteService {
         cliente.setProvincia(payload.provincia());
         cliente.setRagioneSociale(payload.ragioneSociale());
         cliente.setTelefono(payload.telefono());
+        if (payload.active() != null) cliente.setActive(payload.active());
         return clienteRepository.save(cliente);
     }
 
@@ -74,6 +76,7 @@ public class ClienteService {
         cliente.setProvincia(payload.provincia());
         cliente.setRagioneSociale(payload.ragioneSociale());
         cliente.setTelefono(payload.telefono());
+        if (payload.active() != null) cliente.setActive(payload.active());
         return clienteRepository.save(cliente);
     }
 }

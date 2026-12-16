@@ -376,6 +376,7 @@ INSERT INTO mappature_voci_fornitore (chiave, perdite, voce_confronto, quantita)
     ('AUM_POT', false, 'ALTRE_PARTITE', false),
     ('OG_E', false, 'ALTRE_PARTITE', false),
     ('D01', false, 'ALTRE_PARTITE', false),
+    ('IND_E_15', false, 'ALTRE_PARTITE', false),
     ('M0', false, 'COSTI_IEG', false),
     ('B0_EE', false, 'COSTI_IEG', false),
     ('PREP_E', false, 'COSTI_IEG', false),

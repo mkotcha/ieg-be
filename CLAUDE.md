@@ -146,7 +146,9 @@ the consumption month):
 
 1. Invoice number `AUEE<yyyy><MM of issue month = consumption month + 1><client id, 3 digits>`; if it already exists
    the invoice is overwritten (its `FatturaSingola` rows are deleted first).
-2. One `FatturaSingola` per `Fornitura` of the client, with `Oneri` (by BTA/trimestre) and `Dispacciamento`.
+2. One `FatturaSingola` per **active** `Fornitura` of the client (`Fornitura.isActive`; inactive ones are left out of
+   the invoice, the bulk generation and `verifica`; a client with none gets 400), with `Oneri` (by BTA/trimestre) and
+   `Dispacciamento`. Only active clients (`Cliente.isActive`) are in the bulk generation.
 3. `LetturaService.getLetture`: readings from the `letturaFinale` date of the previous month's `FatturaSingola` to the
    last day of the month. Without a previous invoice (first invoice) it starts at the switch reading if one falls in
    the period, else at the last day of the previous month (to include the month-end reading). `Fornitura.dataSwitch`
@@ -188,6 +190,16 @@ gets 400). The FE polls `GET /api/lavori/{id}` and, after a page reload, resumes
 `GET /api/lavori/ultimo?tipo=` (204 if none). Services report progress through the `Avanzamento` interface
 (`Avanzamento.NESSUNO` when called without a job). Background threads have no request-scoped Hibernate session
 (open-in-view): lazy associations must be read inside a transaction (`TransactionTemplate`).
+
+### PUN
+
+Offers at PUN price use `PunService.getPun`: the POD's specific PUN of the month (`pun_pod`) if there is one, else the
+general one (`pun`). Both are shown on the FE "PUN" page. The general PUN is entered by hand (`POST /api/pun`, upsert by
+mese/anno). The specific ones come from the supplier invoice already imported (see below): `POST
+/api/pun/pod/aggiorna?mese=&anno=` takes, per POD, the `ACQUISTO PUN F1..F3` unit prices of the non-ricalcolo rows of
+the most recent supplier invoice with rows of that competence month (a re-billing wins over the first billing) and
+upserts them. A POD whose prices equal the general PUN gets no specific row (an existing one is deleted, also when the
+general PUN is saved), so the general PUN of the month must exist first (400 otherwise).
 
 ### Supplier invoices and comparison
 

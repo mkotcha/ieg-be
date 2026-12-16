@@ -38,6 +38,7 @@ public class VerificaLettureService {
         for (Cliente cliente : clienteRepository.findByIsActiveTrueOrderById()) {
             if (cliente.getForniture() == null) continue;
             for (Fornitura fornitura : cliente.getForniture()) {
+                if (!fornitura.isActive()) continue;
                 esiti.add(verifica(cliente, fornitura, mese, anno));
             }
         }
