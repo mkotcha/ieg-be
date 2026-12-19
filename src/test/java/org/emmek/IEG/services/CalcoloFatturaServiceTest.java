@@ -3,6 +3,7 @@ package org.emmek.IEG.services;
 import org.emmek.IEG.entities.*;
 import org.emmek.IEG.enums.BTA;
 import org.emmek.IEG.enums.ModalitaProgrammazione;
+import org.emmek.IEG.enums.SezioneFattura;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -198,6 +199,29 @@ class CalcoloFatturaServiceTest {
         VoceFatturaSingola voce = fs.getVoci().get(fs.getVoci().size() - 1);
         assertEquals("Corrispettivo Morosità Energia", voce.getDescrizione());
         assertEquals(0.0, voce.getIva());
+    }
+
+    @Test
+    void partitaNellaMateriaEnergiaImponibileENonNelleAltrePartite() {
+        FatturaSingola base = fatturaDiEsempio();
+        new CalcoloFatturaService().calcola(base, punDiEsempio());
+        FatturaSingola fs = fatturaDiEsempio();
+        AltraPartita restituzione = new AltraPartita();
+        restituzione.setVoce("Restituzione prezzo commercializzazione agosto 2026");
+        restituzione.setImporto(-20.0);
+        restituzione.setEsenteIva(false);
+        restituzione.setSezione(SezioneFattura.MATERIA);
+        new CalcoloFatturaService().calcola(fs, punDiEsempio(), List.of(restituzione));
+
+        VoceFatturaSingola voce = voce(fs, "partita_materia_1");
+        assertEquals(SezioneFattura.MATERIA, voce.getSezione());
+        assertEquals(0.22, voce.getIva());
+        // subito dopo la rettifica, prima del trasporto
+        assertEquals(voce(fs, "rettifica").getOrdine() + 1, voce.getOrdine());
+        assertEquals(base.getTotaleMateria() - 20, fs.getTotaleMateria(), DELTA);
+        assertEquals(0.0, fs.getTotalePartite(), DELTA);
+        assertEquals(base.getTotaleImponibile() - 20, fs.getTotaleImponibile(), DELTA);
+        assertEquals((base.getTotaleImponibile() - 20) * 1.22, fs.getTotaleDaPagare(), DELTA);
     }
 
     static FatturaSingola fatturaDiEsempio() {

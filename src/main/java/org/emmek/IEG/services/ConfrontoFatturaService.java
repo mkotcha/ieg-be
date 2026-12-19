@@ -173,7 +173,9 @@ public class ConfrontoFatturaService {
         Fornitura fornitura = fs.getFornitura();
         Map<VoceConfronto, Somma> somme = new EnumMap<>(VoceConfronto.class);
         for (VoceFatturaSingola voce : fs.getVoci()) {
+            // le partite messe nella materia energia (restituzioni di commercializzazione e simili) sono margine
             VoceConfronto vc = voce.getCodice().startsWith("altra_partita_") ? ALTRE_PARTITE
+                    : voce.getCodice().startsWith("partita_materia_") ? COMMERCIALIZZAZIONE
                     : VOCI_NOSTRE.getOrDefault(voce.getCodice(), NON_MAPPATA);
             somme.computeIfAbsent(vc, k -> new Somma())
                     .nostra(nvl(voce.getImporto()), VOCI_CON_QUANTITA.contains(voce.getCodice()) ? voce.getQuantita() : null);

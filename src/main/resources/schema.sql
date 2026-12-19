@@ -264,6 +264,8 @@ CREATE TABLE altre_partite (
     fornitura_pod character varying(255) NOT NULL,
     voce character varying(255) NOT NULL,
     importo Double precision NOT NULL,
+    -- ALTRE_PARTITE o MATERIA (la riga va nella spesa per la materia energia)
+    sezione character varying(255) NOT NULL DEFAULT 'ALTRE_PARTITE',
     esente_iva boolean NOT NULL DEFAULT true,
     attiva boolean NOT NULL DEFAULT true,
     mese integer NOT NULL,

@@ -139,6 +139,13 @@ public class CalcoloFatturaService {
         }
         // importo fisso mensile della fornitura (negativo = restituzione di somme addebitate in più)
         v.add("rettifica", "Rettifica oneri di programmazione", MATERIA, null, PDP, nvl(fornitura.getRettificaProgrammazione()), 1);
+        // partite del mese da mettere nella materia energia (es. restituzione di commercializzazione dei mesi passati)
+        int m = 0;
+        for (AltraPartita partita : altrePartite) {
+            if (partita.getSezione() == MATERIA) {
+                v.add("partita_materia_" + (++m), partita.getVoce(), MATERIA, null, EURO, nvl(partita.getImporto()), 1);
+            }
+        }
         // ---- trasporto e gestione del contatore
         v.add("maggiorazione_capacita", "Maggiorazione Corrispettivo Mercato Capacità var", TRASPORTO, VENDITA, KWH, maggiorazione, consumo);
         v.add("perdite_maggiorazione_capacita", "Perdite Maggiorazione Corrispettivo Mercato Capacità var", TRASPORTO, VENDITA, KWH, maggiorazione, perdite);
@@ -170,6 +177,7 @@ public class CalcoloFatturaService {
         double partiteSoggette = 0;
         double partiteEsenti = 0;
         for (AltraPartita partita : altrePartite) {
+            if (partita.getSezione() == MATERIA) continue;
             v.add("altra_partita_" + (++n), partita.getVoce(), ALTRE_PARTITE, null, EURO, nvl(partita.getImporto()), 1);
             if (partita.isEsenteIva()) {
                 fs.getVoci().get(fs.getVoci().size() - 1).setIva(0.0);

@@ -1,6 +1,7 @@
 package org.emmek.IEG.entities;
 
 import jakarta.persistence.*;
+import org.emmek.IEG.enums.SezioneFattura;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,6 +12,8 @@ import lombok.Setter;
  * es. corrispettivo morosità, svolgimento pratica, pratica di aumento di potenza.
  * Se esente iva (importo già comprensivo di iva o fuori campo, es. morosità) non entra nell'imponibile e si somma
  * solo al totale da pagare; altrimenti l'importo è imponibile e paga l'iva della fornitura.
+ * Con sezione MATERIA la riga va nella spesa per la materia energia invece che nelle altre partite (es. restituzione
+ * di una quota di commercializzazione fatturata in più nei mesi precedenti): è sempre imponibile.
  */
 @Entity
 @Table(name = "altre_partite")
@@ -32,6 +35,11 @@ public class AltraPartita {
 
     @Column(name = "importo", nullable = false)
     private Double importo;
+
+    // sezione del dettaglio in cui va la riga: ALTRE_PARTITE (default) o MATERIA
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sezione", nullable = false)
+    private SezioneFattura sezione = SezioneFattura.ALTRE_PARTITE;
 
     @Column(name = "esente_iva", nullable = false)
     private boolean esenteIva = true;
