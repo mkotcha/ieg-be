@@ -172,7 +172,9 @@ the consumption month):
    `altre_partite`, e.g. morosità, pratiche; only `attiva` ones, an inactive one is kept but skipped, toggled with
    `PUT /api/altre-partite/{id}/attiva?attiva=`) become `ALTRE_PARTITE` lines: if `esenteIva` (already VAT-inclusive or
    out of scope, e.g. morosità) they stay out of the imponibile and are only added to `totaleDaPagare`; otherwise they
-   are imponibile and pay the fornitura's VAT rate.
+   are imponibile and pay the fornitura's VAT rate. With `sezione = MATERIA` (default `ALTRE_PARTITE`) the row goes
+   instead into the materia energia section after `rettifica` (code `partita_materia_<n>`, always imponibile, margin
+   `COMMERCIALIZZAZIONE` in the comparison), e.g. recovering commercialisation (PCV) under-billed in past months.
 5. `PdfFatturaService.createFattura` writes `fatture/<anno>/<mese>/<numero> - <ragione sociale>.pdf` (see Invoice
    PDF). `FatturaService.calcolaFattura` computes and saves without generating the file.
 

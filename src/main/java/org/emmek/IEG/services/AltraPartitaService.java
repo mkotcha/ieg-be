@@ -1,6 +1,8 @@
 package org.emmek.IEG.services;
 
 import org.emmek.IEG.entities.AltraPartita;
+import org.emmek.IEG.enums.SezioneFattura;
+import org.emmek.IEG.exceptions.BadRequestException;
 import org.emmek.IEG.exceptions.NotFoundException;
 import org.emmek.IEG.payloads.AltraPartitaDTO;
 import org.emmek.IEG.repositories.AltraPartitaRepository;
@@ -67,11 +69,26 @@ public class AltraPartitaService {
         altraPartitaRepository.delete(findById(id));
     }
 
+    private static SezioneFattura sezione(String valore) {
+        if (valore == null || valore.isBlank()) return SezioneFattura.ALTRE_PARTITE;
+        return switch (valore.trim().toUpperCase()) {
+            case "ALTRE_PARTITE" -> SezioneFattura.ALTRE_PARTITE;
+            case "MATERIA" -> SezioneFattura.MATERIA;
+            default -> throw new BadRequestException("sezione deve essere ALTRE_PARTITE o MATERIA");
+        };
+    }
+
     private void copia(AltraPartitaDTO body, AltraPartita altraPartita) {
         altraPartita.setFornitura(fornituraService.findById(body.pod().trim()));
         altraPartita.setVoce(body.voce());
         altraPartita.setImporto(body.importo());
-        altraPartita.setEsenteIva(body.esenteIva() == null || body.esenteIva());
+        SezioneFattura sezione = sezione(body.sezione());
+        boolean esenteIva = body.esenteIva() == null ? sezione == SezioneFattura.ALTRE_PARTITE : body.esenteIva();
+        if (sezione == SezioneFattura.MATERIA && esenteIva) {
+            throw new BadRequestException("Una partita nella spesa per la materia energia non può essere esente iva");
+        }
+        altraPartita.setSezione(sezione);
+        altraPartita.setEsenteIva(esenteIva);
         altraPartita.setMese(body.mese());
         altraPartita.setAnno(body.anno());
     }

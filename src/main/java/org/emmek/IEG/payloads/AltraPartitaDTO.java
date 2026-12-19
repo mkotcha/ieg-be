@@ -14,6 +14,8 @@ public record AltraPartitaDTO(
         Double importo,
         // se non indicato vale true (importo già comprensivo di iva o fuori campo)
         Boolean esenteIva,
+        // ALTRE_PARTITE (default se non indicata) o MATERIA (spesa per la materia energia, sempre imponibile)
+        String sezione,
         @Min(value = 1, message = "mese tra 1 e 12")
         @Max(value = 12, message = "mese tra 1 e 12")
         int mese,
